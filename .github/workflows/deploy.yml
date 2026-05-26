@@ -1,0 +1,47 @@
+name: Deploy TradeLog to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main          # corre sempre que fazes push para main
+  workflow_dispatch:  # permite correr manualmente pelo GitHub
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inject Supabase credentials
+        run: |
+          # Substitui os placeholders no index.html com os Secrets do GitHub
+          # Os Secrets nunca aparecem nos logs nem no código fonte
+          sed -i "s|%%SUPABASE_URL%%|${{ secrets.SUPABASE_URL }}|g" index.html
+          sed -i "s|%%SUPABASE_KEY%%|${{ secrets.SUPABASE_ANON_KEY }}|g" index.html
+          echo "✓ Credenciais injetadas com sucesso"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'   # publica a raiz do repositório
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

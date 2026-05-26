@@ -1,0 +1,9 @@
+# Nunca commitar ficheiros com credenciais
+.env
+.env.local
+*.env
+secrets.json
+
+# Sistema
+.DS_Store
+Thumbs.db
